@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pilih Mode - KuisSeru</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #5b2890; --secondary: #7a3db8; --accent: #f0a3ff; --bg: #f8f9fa; }
+        body { font-family: 'Poppins', sans-serif; background: var(--bg); margin: 0; display: flex; flex-direction: column; min-height: 100vh; }
+        .header { background: linear-gradient(90deg, var(--primary), var(--secondary)); padding: 15px 5%; color: white; display: flex; justify-content: space-between; }
+        .header a { color: white; text-decoration: none; font-weight: 600; }
+        
+        .content { flex: 1; display: flex; justify-content: center; align-items: center; padding: 20px; }
+        .card { background: white; padding: 50px; border-radius: 25px; text-align: center; box-shadow: 0 15px 40px rgba(0,0,0,0.05); max-width: 600px; width: 100%; }
+        
+        h1 { color: var(--secondary); font-size: 1.1em; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+        h2 { color: var(--primary); font-size: 2em; margin-top: 0; font-weight: 700; }
+        
+        .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 40px; }
+        .btn { padding: 30px; border-radius: 20px; text-decoration: none; transition: 0.3s; border: 2px solid transparent; display: block; }
+        
+        .btn-lit { background: #fff; border-color: #eee; color: var(--primary); }
+        .btn-lit:hover { border-color: var(--primary); transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+        
+        .btn-kuis { background: var(--primary); color: white; }
+        .btn-kuis:hover { background: var(--secondary); transform: translateY(-5px); box-shadow: 0 10px 20px rgba(91, 40, 144, 0.2); }
+        
+        .icon { font-size: 3em; display: block; margin-bottom: 10px; }
+        .title { font-weight: 700; font-size: 1.2em; display: block; }
+        .desc { font-size: 0.8em; font-weight: normal; opacity: 0.8; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="index.html">🎓 KuisSeru</a>
+        <a href="kelas.html">Batal & Kembali</a>
+    </div>
+
+    <div class="content">
+        <div class="card">
+            <h1>Anda Memilih:</h1>
+            <h2 id="judul">Memuat...</h2>
+            <p id="info" style="color:#666;">...</p>
+            
+            <div class="buttons">
+                <a href="#" id="link-lit" class="btn btn-lit">
+                    <span class="icon">📚</span>
+                    <span class="title">Literasi</span>
+                    <span class="desc">Baca materi dulu</span>
+                </a>
+                <a href="#" id="link-kuis" class="btn btn-kuis">
+                    <span class="icon">❓</span>
+                    <span class="title">Kuis</span>
+                    <span class="desc">Langsung kerjakan soal</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const id = params.get('id');
+        
+        // Cek di database
+        const data = databaseMateri.find(i => i.id === id);
+
+        if(data) {
+            document.getElementById('judul').innerText = data.judul;
+            document.getElementById('info').innerText = `${data.mapel} • ${data.tingkat} ${data.kelas}`;
+            document.getElementById('link-lit').href = `detail_mapel.html?id=${id}&mode=literasi`;
+            document.getElementById('link-kuis').href = `detail_mapel.html?id=${id}&mode=kuis`;
+        } else {
+            document.querySelector('.card').innerHTML = "<p>Data tidak ditemukan.</p><a href='kelas.html'>Kembali</a>";
+        }
+    </script>
+</body>
+</html>

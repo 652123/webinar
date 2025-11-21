@@ -1,0 +1,223 @@
+/* ================== GLOBAL VARS & RESET ================== */
+:root {
+    --primary: #5b2890;
+    --primary-dark: #4a1f75;
+    --secondary: #7a3db8;
+    --accent: #f0a3ff;
+    --text-dark: #2d1b4e;
+    --bg-color: #f8f9fa;
+    --card-bg: #ffffff;
+    --input-border: #e0e0e0;
+}
+
+* { box-sizing: border-box; }
+
+body { 
+    font-family: 'Poppins', sans-serif; 
+    background-color: var(--bg-color); 
+    margin: 0; 
+    padding: 0; 
+    color: #333;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ================== HEADER ================== */
+.header { 
+    background: linear-gradient(90deg, var(--primary), var(--secondary)); 
+    color: white; 
+    padding: 15px 5%; 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center;
+    box-shadow: 0 4px 15px rgba(91, 40, 144, 0.2);
+    position: sticky; top: 0; z-index: 100;
+}
+
+.logo { 
+    font-size: 1.4em; font-weight: 700; letter-spacing: -0.5px; 
+    display: flex; align-items: center; gap: 5px; 
+    text-decoration: none; color: white;
+}
+
+.nav-home {
+    color: white; text-decoration: none; font-weight: 500; font-size: 0.9em;
+    opacity: 0.9; transition: 0.3s; display: flex; align-items: center; gap: 5px;
+    padding: 5px 10px; border-radius: 20px; background: rgba(255,255,255,0.1);
+}
+.nav-home:hover { opacity: 1; background: rgba(255,255,255,0.2); }
+
+/* ================== AUTH CONTAINER ================== */
+.main-wrapper {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center; /* Center vertikal */
+    padding: 40px 20px;
+    background-image: radial-gradient(#e0c3fc 1px, transparent 1px);
+    background-size: 30px 30px;
+    width: 100%;
+}
+
+.auth-card {
+    background: var(--card-bg);
+    width: 100%;
+    max-width: 420px; /* Sedikit dirampingkan agar proporsional */
+    border-radius: 20px;
+    box-shadow: 0 20px 50px rgba(91, 40, 144, 0.15);
+    overflow: hidden;
+    animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ================== TABS ================== */
+.tabs {
+    display: flex;
+    background-color: #f8f9fb;
+    padding: 5px;
+    margin: 25px 25px 10px 25px;
+    border-radius: 12px;
+    border: 1px solid #eee;
+}
+
+.tab-btn {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    background: transparent;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+    font-size: 0.95em;
+    color: #888;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: all 0.3s;
+}
+
+.tab-btn.active {
+    background: white;
+    color: var(--primary);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+/* ================== FORMS ================== */
+.form-container {
+    padding: 10px 30px 35px 30px;
+}
+
+.form-section {
+    display: none; 
+    animation: fadeIn 0.4s;
+}
+.form-section.active { display: block; }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+h2 { color: var(--text-dark); margin: 0 0 5px 0; font-size: 1.6em; line-height: 1.2; }
+p.subtitle { color: #666; font-size: 0.9em; margin-bottom: 25px; }
+
+.input-group { margin-bottom: 18px; }
+
+.input-label {
+    display: block; margin-bottom: 8px; font-size: 0.9em;
+    font-weight: 600; color: var(--text-dark);
+}
+
+.form-input {
+    width: 100%;
+    padding: 12px 15px;
+    border: 2px solid var(--input-border);
+    border-radius: 10px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 1em; /* 16px mencegah zoom di iOS */
+    transition: all 0.3s;
+    color: #333;
+}
+.form-input:focus {
+    border-color: var(--primary);
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(91, 40, 144, 0.1);
+}
+
+.btn-submit {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 1em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    margin-top: 10px;
+    box-shadow: 0 5px 15px rgba(91, 40, 144, 0.2);
+}
+.btn-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(91, 40, 144, 0.3);
+}
+
+/* --- SWEETALERT2 CUSTOM --- */
+div:where(.swal2-container) .swal2-popup {
+    border-radius: 24px !important;
+    font-family: 'Poppins', sans-serif !important;
+    padding: 1.5em !important;
+}
+div:where(.swal2-container) .swal2-confirm {
+    border-radius: 12px !important;
+    background-color: var(--primary) !important;
+    box-shadow: none !important;
+}
+
+/* ================== MEDIA QUERIES (RESPONSIVE) ================== */
+
+/* 1. Tablet (max-width: 768px) */
+@media (max-width: 768px) {
+    .main-wrapper { padding: 20px; }
+}
+
+/* 2. Mobile (max-width: 480px) */
+@media (max-width: 480px) {
+    /* Header tetap tampil tapi lebih ringkas */
+    .header { 
+        padding: 12px 15px; 
+    }
+    .logo { font-size: 1.2em; }
+    .nav-home { font-size: 0.8em; padding: 4px 8px; }
+
+    /* Wrapper mengisi layar tapi tetap ada jarak */
+    .main-wrapper {
+        align-items: flex-start; /* Agar bisa discroll jika form panjang */
+        padding: 15px;
+    }
+
+    .auth-card {
+        max-width: 100%;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        /* Jangan height: 100vh agar tidak error saat keyboard muncul */
+    }
+
+    .form-container { padding: 10px 20px 30px 20px; }
+    .tabs { margin: 20px 20px 15px 20px; }
+
+    h2 { font-size: 1.4em; }
+    .input-label { font-size: 0.85em; }
+    
+    /* Input font size 16px wajib di iPhone agar tidak auto-zoom */
+    .form-input { font-size: 16px; padding: 12px; }
+    
+    .btn-submit { padding: 12px; font-size: 0.95em; }
+}
+
+/* 3. Fix untuk Layar Sangat Kecil / Landscape Mode HP */
+@media (max-height: 600px) {
+    .main-wrapper { padding: 10px; align-items: flex-start; }
+    .header { padding: 8px 15px; }
+}

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gabung atau Buat Game - KuisSeru</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #5b2890; --secondary: #7a3db8; --accent: #f0a3ff; --text-dark: #2d1b4e; --bg-color: #f8f9fa; }
+        * { box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg-color); margin: 0; color: #333; min-height: 100vh; display: flex; flex-direction: column; }
+
+        .header { background: linear-gradient(90deg, var(--primary), var(--secondary)); color: white; padding: 15px 5%; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 15px rgba(91, 40, 144, 0.2); }
+        .header .logo { font-size: 1.5em; font-weight: 700; text-decoration: none; color: white; }
+        .nav-back { color: white; text-decoration: none; opacity: 0.9; }
+
+        .main-wrapper { flex: 1; display: flex; justify-content: center; align-items: center; padding: 40px 20px; }
+        .game-card { background: white; width: 100%; max-width: 550px; border-radius: 20px; box-shadow: 0 15px 40px rgba(91, 40, 144, 0.1); overflow: hidden; }
+        
+        .tabs { display: flex; background-color: #f0f0f0; }
+        .tab-btn { flex: 1; padding: 20px; border: none; background: transparent; font-weight: 600; color: #888; cursor: pointer; border-bottom: 3px solid transparent; transition: 0.3s; }
+        .tab-btn.active { background: white; color: var(--primary); border-bottom-color: var(--primary); }
+
+        .panel { padding: 40px 30px; display: none; text-align: center; animation: fadeIn 0.4s; }
+        .panel.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .game-input, .select-style { width: 100%; padding: 12px; margin-bottom: 15px; border: 2px solid #e0e0e0; border-radius: 10px; font-family: inherit; }
+        .btn-action { width: 100%; padding: 15px; background-color: var(--primary); color: white; border: none; border-radius: 12px; font-weight: 600; cursor: pointer; transition: 0.3s; }
+        .btn-action:hover { background-color: var(--secondary); }
+
+        .status-message { margin-top: 15px; font-size: 0.9em; padding: 10px; border-radius: 8px; display: none; }
+        .status-success { background: #e8f8f0; color: #2ecc71; border: 1px solid #2ecc71; }
+        .status-error { background: #fdedec; color: #e74c3c; border: 1px solid #e74c3c; }
+
+        /* Bagian Generate Code */
+        .generated-area { display: none; margin-top: 20px; border-top: 1px dashed #ccc; padding-top: 20px; }
+        .code-display { font-size: 3em; font-weight: 800; color: var(--primary); letter-spacing: 5px; margin: 10px 0; }
+
+        /* === CUSTOM ALERT STYLE === */
+        .custom-modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); z-index: 9999;
+            display: none; justify-content: center; align-items: center;
+            backdrop-filter: blur(3px);
+        }
+        .custom-modal-box {
+            background: white; padding: 30px; border-radius: 20px;
+            width: 90%; max-width: 400px; text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            transform: scale(0.8); opacity: 0; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .custom-modal-overlay.active .custom-modal-box { transform: scale(1); opacity: 1; }
+        
+        .modal-icon { font-size: 3.5em; margin-bottom: 15px; display: block; animation: floatIcon 2s infinite ease-in-out; }
+        @keyframes floatIcon { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+        
+        .modal-title { font-weight: 700; font-size: 1.3em; color: var(--text-dark); margin-bottom: 8px; display: block; }
+        .modal-msg { color: #666; margin-bottom: 25px; font-size: 0.95em; line-height: 1.5; }
+        
+        .modal-btn {
+            background: var(--primary); color: white; border: none;
+            padding: 12px 35px; border-radius: 50px; font-weight: 600; cursor: pointer;
+            transition: 0.2s; font-family: inherit; box-shadow: 0 5px 15px rgba(91, 40, 144, 0.2);
+        }
+        .modal-btn:hover { background: var(--secondary); transform: translateY(-2px); }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <a href="index.html" class="logo">🎓 KuisSeru</a>
+        <a href="kelas.html" class="nav-back">Batal</a>
+    </header>
+
+    <div class="main-wrapper">
+        <div class="game-card">
+            <div class="tabs">
+                <button id="tab-join" class="tab-btn active" onclick="switchTab('join')">Gabung Game</button>
+                <button id="tab-create" class="tab-btn" onclick="switchTab('create')">Buat Game</button>
+            </div>
+
+            <div id="panel-join" class="panel active">
+                <h2>🚀 Masuk Arena</h2>
+                <p style="color:#666;">Masukkan ID Kuis atau Kode Room.</p>
+                <input type="text" id="join-code-input" class="game-input" placeholder="Contoh: 123456">
+                <button class="btn-action" onclick="joinGame()">Masuk Sekarang</button>
+                <div id="join-status" class="status-message"></div>
+            </div>
+
+            <div id="panel-create" class="panel">
+                <h2>🎮 Buat Room</h2>
+                <div style="text-align: left;">
+                    <label>Jenjang</label>
+                    <select id="c-tingkat" class="select-style" onchange="updateFilter()"><option value="">Pilih...</option><option value="SD">SD</option><option value="SMP">SMP</option><option value="SMA">SMA</option><option value="SMK">SMK</option></select>
+                    
+                    <label>Kelas</label>
+                    <select id="c-kelas" class="select-style" onchange="updateMapel()"><option value="">Pilih Jenjang Dulu</option></select>
+                    
+                    <label>Mata Pelajaran</label>
+                    <select id="c-mapel" class="select-style"><option value="">Pilih Kelas Dulu</option></select>
+                </div>
+                <button id="btn-gen" class="btn-action" onclick="generateCode()">Buat Kode</button>
+
+                <div id="generated-area" class="generated-area">
+                    <p>Kode Room:</p>
+                    <div id="code-display" class="code-display"></div>
+                    <p style="font-size:0.8em; color:#666;">Materi: <strong id="display-mapel-name"></strong></p>
+                    <button class="btn-action" style="background: var(--accent); color: var(--primary);" onclick="goToLobby()">Mulai Game ▶️</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="customModal" class="custom-modal-overlay">
+        <div class="custom-modal-box">
+            <div class="modal-icon" id="modalIcon">💡</div>
+            <div class="modal-title" id="modalTitle">Judul</div>
+            <div class="modal-msg" id="modalMsg">Pesan di sini</div>
+            <button class="modal-btn" onclick="closeCustomModal()">Mengerti</button>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script>
+        // === SMART ALERT HELPER ===
+        function showCustomAlert(title, msg, icon='💡') {
+            document.getElementById('modalIcon').innerText = icon;
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalMsg').innerText = msg;
+            
+            const modal = document.getElementById('customModal');
+            modal.style.display = 'flex';
+            setTimeout(() => modal.classList.add('active'), 10);
+        }
+
+        function closeCustomModal() {
+            const modal = document.getElementById('customModal');
+            modal.classList.remove('active');
+            setTimeout(() => modal.style.display = 'none', 300);
+        }
+
+        // === SETUP ROOM MANAGER (LOCALSTORAGE) ===
+        const RoomManager = {
+            KEY: 'kuisseru_active_rooms',
+            saveRoom: function(code, quizId) {
+                let rooms = JSON.parse(localStorage.getItem(this.KEY) || '[]');
+                rooms.push({ code: code.toString(), quizId: quizId, createdAt: Date.now() });
+                localStorage.setItem(this.KEY, JSON.stringify(rooms));
+            },
+            getRoom: function(code) {
+                let rooms = JSON.parse(localStorage.getItem(this.KEY) || '[]');
+                return rooms.find(r => r.code === code.toString());
+            }
+        };
+
+        // 1. INIT & TABS
+        const urlParams = new URLSearchParams(window.location.search);
+        if(urlParams.get('mode') === 'create') switchTab('create');
+        if(urlParams.get('code')) {
+            document.getElementById('join-code-input').value = urlParams.get('code');
+            setTimeout(joinGame, 500); 
+        }
+
+        function switchTab(t) {
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('panel-'+t).classList.add('active');
+            document.getElementById('tab-'+t).classList.add('active');
+        }
+
+        // 2. LOGIKA JOIN
+        function joinGame() {
+            const code = document.getElementById('join-code-input').value.trim();
+            const status = document.getElementById('join-status');
+            
+            // [MODIFIED] Ganti alert biasa dengan Custom Alert
+            if(!code) return showCustomAlert("Kode Kosong!", "Mohon masukkan ID Kuis atau Kode Room terlebih dahulu.", "✏️");
+
+            status.style.display = 'block';
+            status.className = 'status-message status-loading';
+            status.innerText = '🔍 Mencari room...';
+
+            setTimeout(() => {
+                let targetQuizId = null;
+                let foundData = null;
+
+                const directMatch = databaseMateri.find(item => item.id === code);
+                if(directMatch) {
+                    targetQuizId = directMatch.id;
+                    foundData = directMatch;
+                }
+
+                if(!targetQuizId) {
+                    const roomData = RoomManager.getRoom(code);
+                    if(roomData) {
+                        targetQuizId = roomData.quizId;
+                        foundData = databaseMateri.find(item => item.id === targetQuizId);
+                    }
+                }
+
+                if(targetQuizId && foundData) {
+                    status.className = 'status-message status-success';
+                    status.innerHTML = `✅ Ditemukan: <b>${foundData.mapel}</b>. Mengalihkan...`;
+                    setTimeout(() => window.location.href = `pilihan_mode.html?id=${targetQuizId}`, 1000);
+                } else {
+                    if(/^\d{6}$/.test(code)) {
+                        status.className = 'status-message status-error';
+                        status.innerHTML = '⚠️ Room tidak ditemukan di browser ini.<br><small>(Pastikan bermain di perangkat yang sama untuk demo ini)</small>';
+                    } else {
+                        status.className = 'status-message status-error';
+                        status.innerText = '❌ ID Kuis atau Kode Room tidak valid.';
+                    }
+                }
+            }, 800);
+        }
+
+        // 3. LOGIKA CREATE
+        const kelasData = { 'SD': ['Kelas 1','Kelas 2','Kelas 3','Kelas 4','Kelas 5','Kelas 6'], 'SMP': ['Kelas 7','Kelas 8','Kelas 9'], 'SMA': ['Kelas 10','Kelas 11','Kelas 12'], 'SMK': ['Kelas 10','Kelas 11','Kelas 12'] };
+
+        function updateFilter() {
+            const t = document.getElementById('c-tingkat').value;
+            const k = document.getElementById('c-kelas');
+            k.innerHTML = '<option value="">Pilih Kelas</option>';
+            if(t && kelasData[t]) kelasData[t].forEach(i => k.innerHTML += `<option value="${i}">${i}</option>`);
+            updateMapel();
+        }
+
+        function updateMapel() {
+            const t = document.getElementById('c-tingkat').value;
+            const k = document.getElementById('c-kelas').value;
+            const m = document.getElementById('c-mapel');
+            m.innerHTML = '<option value="">Pilih Mapel</option>';
+
+            const filtered = databaseMateri.filter(d => d.tingkat === t && d.kelas === k);
+            if(filtered.length === 0) m.innerHTML = '<option value="">Tidak ada data</option>';
+            else filtered.forEach(d => m.innerHTML += `<option value="${d.id}">${d.mapel}: ${d.judul}</option>`);
+        }
+
+        let currentRoomCode = "";
+        let currentRealId = "";
+
+        function generateCode() {
+            const id = document.getElementById('c-mapel').value;
+            const elSelect = document.getElementById('c-mapel');
+            
+            // [MODIFIED] Ganti alert biasa
+            if(!id) return showCustomAlert("Data Belum Lengkap", "Silakan pilih Tingkat, Kelas, dan Mapel terlebih dahulu.", "📋");
+            
+            currentRealId = id;
+            currentRoomCode = Math.floor(100000 + Math.random() * 900000);
+            RoomManager.saveRoom(currentRoomCode, currentRealId);
+
+            document.getElementById('btn-gen').style.display = 'none';
+            document.getElementById('generated-area').style.display = 'block';
+            document.getElementById('code-display').innerText = currentRoomCode;
+            document.getElementById('display-mapel-name').innerText = elSelect.options[elSelect.selectedIndex].text;
+        }
+
+        function goToLobby() {
+            if(currentRealId) window.location.href = `pilihan_mode.html?id=${currentRealId}`;
+        }
+    </script>
+</body>
+</html>

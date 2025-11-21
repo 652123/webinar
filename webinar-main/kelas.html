@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KuisSeru - Jelajahi Kelas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ================== GLOBAL VARS ================== */
+        :root {
+            --primary: #5b2890;       
+            --primary-dark: #4a1f75;  
+            --secondary: #7a3db8;     
+            --accent: #f0a3ff;        
+            --text-dark: #2d1b4e;     
+            --bg-color: #f8f9fa;      
+            --card-bg: #ffffff;       
+        }
+
+        * { box-sizing: border-box; }
+        
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            background-color: var(--bg-color); 
+            margin: 0; padding: 0; color: #333; 
+            overflow-x: hidden;
+        }
+
+        /* ================== HEADER STYLE (UPDATED) ================== */
+        .header {
+            background: #ffffff;
+            padding: 15px 0;
+            box-shadow: 0 4px 20px rgba(91, 40, 144, 0.1);
+            position: sticky; top: 0; 
+            z-index: 100; /* Level 1 */
+            transition: all 0.3s ease;
+        }
+
+        .header-inner {
+            width: 90%; max-width: 1200px; margin: 0 auto; padding: 0 15px;
+            display: flex; justify-content: space-between; align-items: center;
+            position: relative;
+        }
+
+        .header .logo { 
+            font-size: 1.6em; font-weight: 700; color: var(--primary); 
+            text-decoration: none; display: flex; align-items: center; gap: 8px;
+        }
+
+        /* MENU WRAPPER */
+        .menu-wrapper {
+            display: flex; align-items: center; width: 100%; justify-content: space-between;
+            transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Header Mobile di dalam menu (Default: Sembunyi di Desktop) */
+        .mobile-menu-head { display: none; }
+
+        .nav-links { display: flex; gap: 25px; margin-left: 40px; margin-right: auto; }
+        
+        .nav-links a {
+            color: #666; text-decoration: none; font-weight: 500; position: relative;
+            transition: color 0.3s;
+        }
+        .nav-links a:hover, .nav-links a.active { color: var(--primary); }
+        .nav-links a::after {
+            content: ''; position: absolute; width: 0; height: 3px; bottom: -5px; left: 0;
+            background-color: var(--accent); transition: width 0.3s; border-radius: 2px;
+        }
+        .nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
+
+        .auth-buttons .create-code-btn {
+            padding: 10px 25px; border-radius: 50px; font-weight: 600; text-decoration: none;
+            background-color: var(--primary); color: white; display: inline-block;
+            transition: transform 0.2s, box-shadow 0.2s; font-size: 0.9em;
+            box-shadow: 0 4px 10px rgba(91, 40, 144, 0.3);
+        }
+        .auth-buttons .create-code-btn:hover {
+            background-color: var(--primary-dark); transform: translateY(-2px);
+        }
+
+        /* HAMBURGER */
+        .hamburger { 
+            display: none; 
+            cursor: pointer; 
+            z-index: 2000; /* Level TERTINGGI */
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .bar { display: block; width: 25px; height: 3px; margin: 5px auto; background-color: var(--primary); transition: 0.3s; border-radius: 2px; }
+        
+        /* OVERLAY (TRANSPARAN) */
+        .overlay { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: transparent; /* Tidak gelap */
+            z-index: 1000; display: none; 
+        }
+        .overlay.active { display: block; }
+
+        /* ================== CONTENT PAGE STYLE ================== */
+        .container { 
+            width: 90%; max-width: 1200px; margin: 40px auto; padding: 40px; 
+            background-color: var(--card-bg); border-radius: 20px; 
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05); 
+        }
+        
+        .filter-area { padding: 30px; background-color: #fcfcff; border: 1px solid #eef; border-radius: 15px; margin-bottom: 50px; }
+        
+        .filter-row-1 { 
+            display: grid; grid-template-columns: repeat(4, 1fr); 
+            gap: 25px; margin-bottom: 30px; 
+        }
+
+        .filter-group label { display: block; margin-bottom: 8px; font-weight: 600; color: var(--primary); font-size: 0.9em; }
+        .filter-group select { width: 100%; padding: 12px 15px; border: 2px solid #e0e0e0; border-radius: 10px; cursor: pointer; background: white; font-family: inherit; }
+        #jurusan-group { display: none; }
+        
+        .game-code { display: flex; gap: 15px; align-items: flex-end; }
+        .input-wrapper { flex-grow: 1; }
+        .game-code input { width: 100%; padding: 12px 15px; border: 2px solid #e0e0e0; border-radius: 8px; font-family: inherit; }
+        .game-code button { 
+            background-color: var(--primary); color: white; padding: 12px 30px; 
+            border: none; border-radius: 8px; cursor: pointer; font-weight: 600; 
+            transition: 0.3s; white-space: nowrap; height: 46px;
+        }
+        .game-code button:hover { background-color: var(--primary-dark); }
+
+        .quiz-section-header h2 { color: var(--text-dark); font-size: 1.8em; font-weight: 700; margin-bottom: 25px; }
+        
+        .quiz-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); 
+            gap: 25px;
+        } 
+        
+        .quiz-card { 
+            display: flex; flex-direction: column; border: 1px solid #eee; border-radius: 15px; 
+            overflow: hidden; text-decoration: none; transition: all 0.3s; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03); background: white; 
+            height: 100%;
+        }
+
+        .quiz-card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(91, 40, 144, 0.15); border-color: var(--accent); }
+        
+        .card-image-placeholder { height: 140px; width: 100%; background-size: cover; background-position: center; background-color: #eee; }
+        .card-content { padding: 20px; display: flex; flex-direction: column; flex-grow: 1; }
+        
+        .badge { background-color: #f3e5f5; color: var(--primary); padding: 4px 10px; border-radius: 6px; font-size: 0.7em; font-weight: 700; text-transform: uppercase; align-self: flex-start; margin-bottom: 10px; }
+        .mapel-title { font-weight: 700; color: var(--text-dark); font-size: 1.05em; margin: 0 0 10px 0; line-height: 1.4; flex-grow: 1; }
+        .card-footer { margin-top: auto; padding-top: 15px; border-top: 1px solid #f0f0f0; font-size: 0.85em; color: #666; display: flex; justify-content: space-between; }
+
+        .empty-state { grid-column: 1 / -1; text-align: center; padding: 40px; color: #888; background: #f9f9f9; border-radius: 10px; border: 2px dashed #eee; }
+
+        /* === CUSTOM ALERT CSS === */
+        .custom-modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); z-index: 9999;
+            display: none; justify-content: center; align-items: center;
+            backdrop-filter: blur(3px);
+        }
+        .custom-modal-box {
+            background: white; padding: 30px; border-radius: 20px;
+            width: 90%; max-width: 400px; text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            transform: scale(0.8); opacity: 0; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .custom-modal-overlay.active .custom-modal-box { transform: scale(1); opacity: 1; }
+        
+        .modal-icon { font-size: 3.5em; margin-bottom: 15px; display: block; }
+        .modal-title { font-weight: 700; font-size: 1.3em; color: var(--text-dark); margin-bottom: 8px; display: block; }
+        .modal-msg { color: #666; margin-bottom: 25px; font-size: 0.95em; line-height: 1.5; }
+        
+        .modal-btn {
+            background: var(--primary); color: white; border: none;
+            padding: 12px 35px; border-radius: 50px; font-weight: 600; cursor: pointer;
+            transition: 0.2s; font-family: inherit; box-shadow: 0 5px 15px rgba(91, 40, 144, 0.2);
+        }
+        .modal-btn:hover { background: var(--secondary); transform: translateY(-2px); }
+        
+        /* RESPONSIVE MEDIA QUERIES */
+        @media (max-width: 992px) {
+            .filter-row-1 { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 768px) {
+            .header-inner { padding-right: 0; }
+            
+            .header .logo.main-logo {
+                font-size: 1.3em; max-width: 80%; 
+                white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            }
+
+            .hamburger { display: block; margin-left: auto; }
+            
+            /* Menu Wrapper (Sidebar Style) */
+            .menu-wrapper {
+                position: fixed; top: 0; right: -100%;
+                width: 85%; max-width: 350px; height: 100vh; 
+                background: white;
+                flex-direction: column; justify-content: flex-start; align-items: flex-start; 
+                padding: 25px; 
+                box-shadow: -5px 0 20px rgba(0,0,0,0.15); 
+                z-index: 1500; /* Di bawah Burger, di atas Header */
+            }
+            .menu-wrapper.active { right: 0; }
+
+            /* Header Khusus Mobile */
+            .mobile-menu-head {
+                display: flex; width: 100%; justify-content: space-between;
+                align-items: center; margin-bottom: 30px; padding-bottom: 20px;
+                border-bottom: 1px solid #f0f0f0;
+            }
+
+            .nav-links { 
+                flex-direction: column; width: 100%; margin: 0; gap: 15px; 
+            }
+            .nav-links a { 
+                display: block; width: 100%; padding: 10px 0; font-size: 1.1em; 
+                border-bottom: 1px solid #f9f9f9;
+            }
+            .nav-links a::after { display: none; }
+
+            .auth-buttons { 
+                margin-top: auto; width: 100%; text-align: center; 
+                margin-bottom: 20px;
+            }
+            .auth-buttons .create-code-btn { width: 100%; display: block; }
+            
+            .container { padding: 25px 20px; margin-top: 20px; }
+            .filter-area { padding: 20px; }
+            .filter-row-1 { grid-template-columns: 1fr; gap: 15px; margin-bottom: 20px; }
+            .game-code { flex-direction: column; align-items: stretch; }
+            .game-code button { width: 100%; margin-top: 5px; }
+            
+            .hamburger.active .bar:nth-child(2) { opacity: 0; }
+            .hamburger.active .bar:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+            .hamburger.active .bar:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="overlay" onclick="toggleMenu()"></div>
+
+    <header class="header">
+        <div class="header-inner">
+            <a href="index.html" class="logo main-logo">
+                <span style="color: var(--primary);">🎓</span> KuisSeru
+            </a>
+            
+            <div class="hamburger" onclick="toggleMenu()">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+
+            <div class="menu-wrapper" id="menu-wrapper">
+                <div class="mobile-menu-head">
+                    <a href="index.html" class="logo">
+                        <span style="color: var(--primary);">🎓</span> KuisSeru
+                    </a>
+                </div>
+
+                <nav class="nav-links">
+                    <a href="index.html">Beranda</a>
+                    <a href="kelas.html" class="active">Kelas</a>
+                    <a href="aktivitas.html">Aktivitas</a>
+                </nav>
+                <div class="auth-buttons">
+                    <a href="buat_kode.html?mode=create" class="create-code-btn">+ Buat Kode</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="container">
+        <h1 style="margin-top:0; color:var(--text-dark); font-size:2em; font-weight:700; line-height:1.2;">Jelajahi Kelas</h1>
+        <p style="color:#666; margin-bottom:20px; font-size:0.95em;">Temukan materi yang sesuai dengan jenjangmu.</p>
+        <hr style="border:0; border-top:2px dashed #eee; margin-bottom:30px;">
+
+        <div class="filter-area">
+            <div class="filter-row-1">
+                <div class="filter-group">
+                    <label>Tingkat</label>
+                    <select id="tingkat" onchange="updateFilters()">
+                        <option value="Semua">Semua Tingkat</option>
+                        <option value="SD">SD</option>
+                        <option value="SMP">SMP</option>
+                        <option value="SMA">SMA</option>
+                        <option value="SMK">SMK</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Kelas</label>
+                    <select id="kelas" onchange="renderCards()">
+                        <option value="Semua">Semua Kelas</option>
+                    </select>
+                </div>
+                <div class="filter-group" id="jurusan-group">
+                    <label>Jurusan</label>
+                    <select id="jurusan" onchange="updateMapel()">
+                        <option value="Semua">Semua Jurusan</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Mapel</label>
+                    <select id="mapel" onchange="renderCards()">
+                        <option value="Semua">Semua Mapel</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div style="border-top:1px solid #eee; margin:20px 0;"></div>
+            
+            <div class="game-code">
+                <div class="input-wrapper">
+                    <label style="font-weight:600; color:var(--primary); margin-bottom:5px; display:block;">Punya Kode Game?</label>
+                    <input type="text" id="input-kode-game" placeholder="Contoh: 123456">
+                </div>
+                <button onclick="gabungGameLangsung()">Gabung Game</button>
+            </div>
+        </div>
+        
+        <div class="quiz-section-header">
+            <h2>🔥 Materi Populer</h2>
+        </div>
+
+        <div id="quiz-grid" class="quiz-grid"></div>
+    </section>
+    
+    <div id="customModal" class="custom-modal-overlay">
+        <div class="custom-modal-box">
+            <div class="modal-icon" id="modalIcon">⌨️</div>
+            <div class="modal-title" id="modalTitle">Kode Kosong</div>
+            <div class="modal-msg" id="modalMsg">Pesan alert disini...</div>
+            <button class="modal-btn" onclick="closeCustomModal()">Mengerti</button>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script>
+        // === CUSTOM ALERT LOGIC ===
+        function showCustomAlert(title, msg, icon='💡') {
+            document.getElementById('modalIcon').innerText = icon;
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalMsg').innerText = msg;
+            
+            const modal = document.getElementById('customModal');
+            modal.style.display = 'flex';
+            setTimeout(() => modal.classList.add('active'), 10);
+        }
+
+        function closeCustomModal() {
+            const modal = document.getElementById('customModal');
+            modal.classList.remove('active');
+            setTimeout(() => modal.style.display = 'none', 300);
+        }
+
+        // === SCRIPT MENU MOBILE (UPDATED) ===
+        function toggleMenu() {
+            const hamburger = document.querySelector('.hamburger');
+            const menuWrapper = document.getElementById('menu-wrapper');
+            const overlay = document.querySelector('.overlay');
+            
+            hamburger.classList.toggle('active');
+            menuWrapper.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', () => {
+                if(window.innerWidth <= 768) toggleMenu();
+            });
+        });
+
+        // === LOGIKA FILTER & DATA ===
+        const kelasData = { 'SD': ['Kelas 1','Kelas 2','Kelas 3','Kelas 4','Kelas 5','Kelas 6'], 'SMP': ['Kelas 7','Kelas 8','Kelas 9'], 'SMA': ['Kelas 10','Kelas 11','Kelas 12'], 'SMK': ['Kelas 10','Kelas 11','Kelas 12'] };
+        const jurusanData = { 'SMA': ['IPA','IPS','Bahasa'], 'SMK': ['TKJ','RPL','AKL','Multimedia'] };
+
+        const elTingkat = document.getElementById('tingkat');
+        const elKelas = document.getElementById('kelas');
+        const elJurusan = document.getElementById('jurusan');
+        const elMapel = document.getElementById('mapel');
+        const elJurusanGroup = document.getElementById('jurusan-group');
+        const grid = document.getElementById('quiz-grid');
+
+        function gabungGameLangsung() {
+            const inputEl = document.getElementById('input-kode-game');
+            const kode = inputEl.value.trim();
+            
+            if(!kode) {
+                showCustomAlert("Kode Kosong", "Silakan masukkan Kode Game terlebih dahulu untuk bergabung!", "⌨️");
+                return;
+            }
+            window.location.href = `buat_kode.html?mode=join&code=${kode}`;
+        }
+
+        function updateFilters() {
+            const tingkat = elTingkat.value;
+            
+            elKelas.innerHTML = '<option value="Semua">Semua Kelas</option>';
+            if(kelasData[tingkat]) kelasData[tingkat].forEach(k => elKelas.innerHTML += `<option value="${k}">${k}</option>`);
+
+            elJurusan.innerHTML = '<option value="Semua">Semua Jurusan</option>';
+            if(tingkat === 'SMA' || tingkat === 'SMK') {
+                elJurusanGroup.style.display = 'block';
+                jurusanData[tingkat].forEach(j => elJurusan.innerHTML += `<option value="${j}">${j}</option>`);
+            } else {
+                elJurusanGroup.style.display = 'none';
+            }
+            updateMapel();
+        }
+
+        function updateMapel() {
+            const tingkat = elTingkat.value;
+            const jurusan = elJurusan.value;
+            elMapel.innerHTML = '<option value="Semua">Semua Mapel</option>';
+            
+            const uniqueMapel = new Set();
+            if(typeof databaseMateri !== 'undefined') {
+                databaseMateri.forEach(item => {
+                    const m1 = (tingkat === 'Semua' || item.tingkat === tingkat);
+                    const m2 = (jurusan === 'Semua' || item.jurusan === 'Semua' || item.jurusan === jurusan);
+                    if(m1 && m2) uniqueMapel.add(item.mapel);
+                });
+                [...uniqueMapel].sort().forEach(m => elMapel.innerHTML += `<option value="${m}">${m}</option>`);
+            }
+            renderCards();
+        }
+
+        function renderCards() {
+            const fTingkat = elTingkat.value;
+            const fKelas = elKelas.value;
+            const fJurusan = elJurusan.value;
+            const fMapel = elMapel.value;
+
+            grid.innerHTML = '';
+            
+            if(typeof databaseMateri === 'undefined') {
+                grid.innerHTML = '<div class="empty-state">Error: data.js belum termuat.</div>';
+                return;
+            }
+
+            const filtered = databaseMateri.filter(item => {
+                const m1 = (fTingkat === 'Semua' || item.tingkat === fTingkat);
+                const m2 = (fKelas === 'Semua' || item.kelas === fKelas);
+                const m3 = (fJurusan === 'Semua' || item.jurusan === 'Semua' || item.jurusan === fJurusan);
+                const m4 = (fMapel === 'Semua' || item.mapel === fMapel);
+                return m1 && m2 && m3 && m4;
+            });
+
+            if(filtered.length === 0) {
+                grid.innerHTML = '<div class="empty-state">Tidak ada materi ditemukan.</div>';
+                return;
+            }
+
+            filtered.forEach(item => {
+                const imgUrl = item.img ? item.img : 'https://source.unsplash.com/random/400x300/?book';
+                
+                grid.innerHTML += `
+                    <a href="pilihan_mode.html?id=${item.id}" class="quiz-card">
+                        <div class="card-image-placeholder" style="background-image: url('${imgUrl}');"></div>
+                        <div class="card-content">
+                            <span class="badge">${item.kategori}</span>
+                            <p class="mapel-title">${item.mapel}: ${item.judul}</p>
+                            
+                            <div class="card-footer">
+                                <span>📊 ${item.soalCount} Soal</span>
+                                <span>${item.tingkat} - ${item.kelas}</span>
+                            </div>
+                        </div>
+                    </a>
+                `;
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => updateFilters());
+    </script>
+</body>
+</html>

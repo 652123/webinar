@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aktivitas Saya - KuisSeru</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ================== GLOBAL VARS & RESET ================== */
+        :root {
+            --primary: #5b2890;       
+            --primary-dark: #4a1f75;  
+            --secondary: #7a3db8;     
+            --accent: #f0a3ff;        
+            --text-dark: #2d1b4e;     
+            --bg-color: #f8f9fa;      
+            --card-bg: #ffffff;       
+            --success: #2ecc71;
+            --warning: #f1c40f;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 0;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        * { box-sizing: border-box; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ================== HEADER STYLE ================== */
+        .header {
+            background: #ffffff;
+            padding: 15px 0;
+            box-shadow: 0 4px 20px rgba(91, 40, 144, 0.1);
+            position: sticky; top: 0; 
+            z-index: 100;
+            transition: all 0.3s ease;
+        }
+
+        .header-inner {
+            width: 90%; max-width: 1200px;
+            margin: 0 auto; padding: 0 15px;
+            display: flex; justify-content: space-between; align-items: center;
+            position: relative;
+        }
+
+        .header .logo { 
+            font-size: 1.6em; font-weight: 700; color: var(--primary); 
+            text-decoration: none; display: flex; align-items: center; gap: 8px;
+        }
+
+        .menu-wrapper {
+            display: flex; align-items: center; width: 100%; justify-content: space-between;
+            transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .mobile-menu-head { display: none; }
+
+        .nav-links { display: flex; gap: 25px; margin-left: 40px; margin-right: auto; }
+        
+        .nav-links a {
+            color: #666; text-decoration: none; font-weight: 500; position: relative;
+            transition: color 0.3s;
+        }
+        .nav-links a:hover, .nav-links a.active { color: var(--primary); }
+        .nav-links a::after {
+            content: ''; position: absolute; width: 0; height: 3px; bottom: -5px; left: 0;
+            background-color: var(--accent); transition: width 0.3s; border-radius: 2px;
+        }
+        .nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
+
+        .auth-buttons { display: flex; align-items: center; gap: 10px; }
+        .auth-buttons .create-code-btn {
+            padding: 10px 25px; border-radius: 50px; font-weight: 600; text-decoration: none;
+            background-color: var(--primary); color: white; display: inline-block;
+            transition: transform 0.2s, box-shadow 0.2s; font-size: 0.9em;
+            box-shadow: 0 4px 10px rgba(91, 40, 144, 0.3); border: none;
+        }
+        .auth-buttons .create-code-btn:hover {
+            background-color: var(--primary-dark); transform: translateY(-2px);
+        }
+
+        .hamburger { 
+            display: none; 
+            cursor: pointer; 
+            z-index: 2000; 
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .bar { display: block; width: 25px; height: 3px; margin: 5px auto; background-color: var(--primary); transition: 0.3s; border-radius: 2px; }
+        
+        .overlay { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: transparent; 
+            z-index: 1000; display: none; 
+        }
+        .overlay.active { display: block; }
+
+
+        /* ================== CONTAINER CONTENT ================== */
+        .container {
+            width: 90%; max-width: 1200px;
+            margin: 40px auto; 
+            padding: 40px; 
+            background-color: var(--card-bg); 
+            border-radius: 20px; 
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05); 
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        /* ================== STATS (HERO) ================== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid #eee; 
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.03);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: transform 0.3s;
+            border-left: 5px solid var(--primary);
+        }
+        .stat-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08); }
+        
+        .stat-icon {
+            width: 60px; height: 60px;
+            background-color: #f3e5f5;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.8em; color: var(--primary);
+            flex-shrink: 0; 
+        }
+        .stat-info h3 { margin: 0; color: #777; font-size: 0.9em; font-weight: 500; }
+        .stat-info p { margin: 0; color: var(--text-dark); font-size: 1.8em; font-weight: 700; line-height: 1.2; }
+
+        /* ================== ACTIVITY LIST ================== */
+        h2 { color: var(--text-dark); font-weight: 700; margin-bottom: 20px; }
+
+        .tabs {
+            display: flex; gap: 10px; margin-bottom: 25px;
+            border-bottom: 2px solid #eee; padding-bottom: 15px;
+            overflow-x: auto; 
+            white-space: nowrap;
+        }
+        .tab-btn {
+            border: none; background: none;
+            padding: 10px 25px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.95em; font-weight: 600;
+            color: #888; cursor: pointer;
+            border-radius: 50px; transition: all 0.3s;
+        }
+        .tab-btn:hover { background-color: #f0f0f0; color: var(--primary); }
+        .tab-btn.active {
+            background-color: var(--primary); color: white;
+            box-shadow: 0 4px 10px rgba(91, 40, 144, 0.2);
+        }
+
+        .activity-list { display: flex; flex-direction: column; gap: 20px; }
+
+        .activity-card {
+            background-color: #ffffff;
+            border-radius: 15px;
+            padding: 20px;
+            display: flex; justify-content: space-between; align-items: center;
+            border: 1px solid #eee; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+            transition: all 0.2s;
+        }
+        .activity-card:hover {
+            border-color: var(--accent);
+            box-shadow: 0 10px 25px rgba(91, 40, 144, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .card-left { display: flex; align-items: center; gap: 20px; }
+        
+        .mapel-icon {
+            width: 60px; height: 60px;
+            border-radius: 12px;
+            background-size: cover; background-position: center;
+            background-color: #eee;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            flex-shrink: 0;
+        }
+        
+        .quiz-details h4 { margin: 0 0 5px 0; color: var(--text-dark); font-size: 1.1em; font-weight: 600; line-height: 1.3; }
+        .quiz-details span { font-size: 0.85em; color: #777; display: block; }
+        .quiz-tag {
+            display: inline-block; padding: 3px 10px;
+            background-color: #f3e5f5; border-radius: 6px;
+            font-size: 0.75em; font-weight: 600; color: var(--primary);
+            margin-top: 6px;
+        }
+
+        .card-right { text-align: right; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+        
+        .score-badge {
+            font-size: 1.2em; font-weight: 700;
+            padding: 6px 18px; border-radius: 8px;
+            min-width: 70px; text-align: center;
+        }
+        .score-high { color: var(--success); background-color: #e8f8f0; }
+        .score-mid { color: var(--warning); background-color: #fff8e1; }
+        .score-low { color: #e74c3c; background-color: #fdedec; }
+        .score-pending { color: #888; background-color: #eee; font-size: 0.9em; font-weight: 600;}
+
+        .btn-detail {
+            text-decoration: none; font-size: 0.9em; color: var(--primary);
+            font-weight: 600; transition: color 0.2s;
+        }
+        .btn-detail:hover { color: var(--secondary); text-decoration: underline; }
+
+        /* ================== RESPONSIVE ================== */
+        @media (max-width: 768px) {
+            .header-inner { padding-right: 0; }
+
+            .header .logo.main-logo {
+                font-size: 1.3em; max-width: 80%; 
+                white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            }
+
+            .hamburger { display: block; margin-left: auto; }
+            
+            .menu-wrapper {
+                position: fixed; top: 0; right: -100%;
+                width: 85%; max-width: 350px; height: 100vh; 
+                background: white;
+                flex-direction: column; justify-content: flex-start; align-items: flex-start; 
+                padding: 25px; 
+                box-shadow: -5px 0 20px rgba(0,0,0,0.15); 
+                z-index: 1500;
+            }
+            .menu-wrapper.active { right: 0; }
+
+            .mobile-menu-head {
+                display: flex; width: 100%; justify-content: space-between;
+                align-items: center; margin-bottom: 30px; padding-bottom: 20px;
+                border-bottom: 1px solid #f0f0f0;
+            }
+
+            .nav-links { 
+                flex-direction: column; width: 100%; margin: 0; gap: 15px; 
+            }
+            .nav-links a { 
+                display: block; width: 100%; padding: 10px 0; font-size: 1.1em; 
+                border-bottom: 1px solid #f9f9f9;
+            }
+            .nav-links a::after { display: none; }
+
+            .auth-buttons { 
+                margin-top: auto; width: 100%; text-align: center; 
+                margin-bottom: 20px;
+            }
+            .auth-buttons .create-code-btn { width: 100%; display: block; }
+
+            .hamburger.active .bar:nth-child(2) { opacity: 0; }
+            .hamburger.active .bar:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+            .hamburger.active .bar:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+            .container { padding: 25px 20px; margin-top: 20px; width: 90%; }
+            
+            .activity-card { 
+                flex-direction: column; 
+                align-items: flex-start; 
+                gap: 15px; 
+                padding: 15px;
+            }
+            .card-left { width: 100%; }
+            .mapel-icon { width: 50px; height: 50px; } 
+            
+            .card-right { 
+                width: 100%; 
+                flex-direction: row; 
+                justify-content: space-between; 
+                align-items: center;
+                padding-top: 15px;
+                border-top: 1px dashed #eee; 
+            }
+            
+            .quiz-details h4 { font-size: 1em; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="overlay" onclick="toggleMenu()"></div>
+
+    <header class="header">
+        <div class="header-inner">
+            <a href="index.html" class="logo main-logo">
+                <span style="color: var(--primary);">🎓</span> KuisSeru
+            </a>
+            
+            <div class="hamburger" onclick="toggleMenu()">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+
+            <div class="menu-wrapper" id="menu-wrapper">
+                <div class="mobile-menu-head">
+                    <a href="index.html" class="logo">
+                        <span style="color: var(--primary);">🎓</span> KuisSeru
+                    </a>
+                </div>
+
+                <nav class="nav-links">
+                    <a href="index.html">Beranda</a>
+                    <a href="kelas.html">Kelas</a>
+                    <a href="aktivitas.html" class="active">Aktivitas</a>
+                </nav>
+                <div class="auth-buttons">
+                    <a href="buat_kode.html?mode=create" class="create-code-btn">+ Buat Kode</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">🏆</div>
+                <div class="stat-info">
+                    <h3>Total Kuis</h3>
+                    <p id="total-kuis">0</p>
+                </div>
+            </div>
+            <div class="stat-card" style="border-left-color: #f1c40f;">
+                <div class="stat-icon" style="background-color: #fff8e1; color: #f1c40f;">⭐</div>
+                <div class="stat-info">
+                    <h3>Rata-rata</h3>
+                    <p id="rata-nilai">0</p>
+                </div>
+            </div>
+            <div class="stat-card" style="border-left-color: #e74c3c;">
+                <div class="stat-icon" style="background-color: #fdedec; color: #e74c3c;">🔥</div>
+                <div class="stat-info">
+                    <h3>Total XP</h3>
+                    <p id="total-xp">0</p>
+                </div>
+            </div>
+        </section>
+
+        <h2>Riwayat Pengerjaan</h2>
+        
+        <div class="tabs">
+            <button class="tab-btn active" onclick="renderActivities('Semua')">Semua</button>
+            <button class="tab-btn" onclick="renderActivities('Selesai')">Selesai</button>
+            <button class="tab-btn" onclick="renderActivities('Tertunda')">Tertunda</button>
+        </div>
+
+        <div class="activity-list" id="activity-list-container"></div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="storage.js"></script>
+    <script>
+        // === RESPONSIVE MENU SCRIPT ===
+        function toggleMenu() {
+            const hamburger = document.querySelector('.hamburger');
+            const menuWrapper = document.getElementById('menu-wrapper');
+            const overlay = document.querySelector('.overlay');
+            
+            hamburger.classList.toggle('active');
+            menuWrapper.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+        
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', () => {
+                if(window.innerWidth <= 768) toggleMenu();
+            });
+        });
+
+        // === LOGIKA HALAMAN AKTIVITAS ===
+        let allActivities = [];
+        const userSession = localStorage.getItem('userKuisSeru'); // Cek Login
+
+        function initPage() {
+            const container = document.getElementById('activity-list-container');
+            const statsSection = document.querySelector('.stats-grid');
+            const tabsSection = document.querySelector('.tabs');
+            const historyTitle = document.querySelector('h2');
+
+            // JIKA BELUM LOGIN
+            if (!userSession) {
+                // Sembunyikan statistik dan tabs
+                statsSection.style.display = 'none';
+                tabsSection.style.display = 'none';
+                historyTitle.innerText = "Akses Dibatasi";
+
+                // Tampilkan pesan peringatan
+                container.innerHTML = `
+                    <div style="text-align:center; padding:60px 20px; background:white; border-radius:15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+                        <div style="font-size: 50px; margin-bottom: 20px;">🔒</div>
+                        <h3 style="color: var(--text-dark); margin-bottom: 10px;">Anda Belum Login</h3>
+                        <p style="color: #777; margin-bottom: 25px;">Silakan login atau daftar terlebih dahulu untuk melihat dan menyimpan riwayat kuis Anda.</p>
+                        <a href="login.html" style="
+                            background: var(--primary); 
+                            color: white; 
+                            padding: 12px 30px; 
+                            border-radius: 50px; 
+                            text-decoration: none; 
+                            font-weight: 600;
+                            box-shadow: 0 4px 10px rgba(91, 40, 144, 0.3);">
+                            Login Sekarang
+                        </a>
+                    </div>
+                `;
+                
+                // Set statistik ke 0/strip
+                document.getElementById('total-kuis').innerText = "-";
+                document.getElementById('rata-nilai').innerText = "-";
+                document.getElementById('total-xp').innerText = "-";
+                return;
+            }
+
+            // JIKA SUDAH LOGIN -> Ambil data
+            if (typeof UserActivityManager !== 'undefined') {
+                allActivities = UserActivityManager.getAll();
+            }
+            
+            calculateStats();
+            renderActivities('Semua');
+        }
+
+        // 2. Hitung Statistik
+        function calculateStats() {
+            const finished = allActivities.filter(a => a.status === 'Selesai');
+            const totalKuis = finished.length;
+            
+            let sumScore = 0;
+            finished.forEach(a => sumScore += a.score);
+            
+            const avg = totalKuis > 0 ? Math.round(sumScore / totalKuis) : 0;
+            const xp = sumScore * 15; 
+
+            document.getElementById('total-kuis').innerText = totalKuis;
+            document.getElementById('rata-nilai').innerText = avg;
+            document.getElementById('total-xp').innerText = xp.toLocaleString();
+        }
+
+        // 3. Format Tanggal
+        function formatDate(isoString) {
+            try {
+                const d = new Date(isoString);
+                const options = { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' };
+                return d.toLocaleDateString('id-ID', options) + ' WIB';
+            } catch (e) {
+                return isoString;
+            }
+        }
+
+        // 4. Render Kartu
+        function renderActivities(filterStatus) {
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => {
+                btn.classList.remove('active');
+                if(btn.innerText === filterStatus) btn.classList.add('active');
+            });
+
+            const container = document.getElementById('activity-list-container');
+            container.innerHTML = '';
+
+            const filtered = allActivities.filter(item => {
+                if(filterStatus === 'Semua') return true;
+                return item.status === filterStatus;
+            });
+
+            if(filtered.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align:center; padding:40px; color:#999; background:white; border-radius:10px; border:1px dashed #ddd;">
+                        Belum ada aktivitas di kategori ini. <br>
+                        <a href="kelas.html" style="color:var(--primary); font-weight:600; text-decoration:none; margin-top:10px; display:inline-block;">Mulai Kuis Baru</a>
+                    </div>`;
+                return;
+            }
+
+            filtered.forEach(item => {
+                let badgeClass = 'score-pending';
+                if(item.status === 'Selesai') {
+                    if(item.score >= 80) badgeClass = 'score-high';
+                    else if(item.score >= 60) badgeClass = 'score-mid';
+                    else badgeClass = 'score-low';
+                }
+
+                const scoreText = item.status === 'Selesai' ? item.score : 'Draft';
+                const imgUrl = item.img || 'https://source.unsplash.com/random/100x100/?book';
+
+                // Link dinamis
+                const linkUrl = item.status === 'Selesai' 
+                    ? `detail.html?historyId=${item.timestampId}` 
+                    : `detail_mapel.html?id=${item.id}&mode=kuis`;
+                
+                const btnText = item.status === 'Selesai' ? 'Lihat Pembahasan' : 'Lanjutkan';
+
+                const html = `
+                <div class="activity-card" ${item.status === 'Tertunda' ? 'style="background-color: #fcfcff;"' : ''}>
+                    <div class="card-left">
+                        <div class="mapel-icon" style="background-image: url('${imgUrl}');"></div>
+                        <div class="quiz-details">
+                            <h4>${item.mapel}: ${item.judul}</h4>
+                            <span class="quiz-tag">${item.kategori} • ${item.kelas}</span>
+                            <span>📅 ${formatDate(item.date)}</span>
+                        </div>
+                    </div>
+                    <div class="card-right">
+                        <div class="score-badge ${badgeClass}">${scoreText}</div>
+                        <a href="${linkUrl}" class="btn-detail">
+                            ${btnText} &rarr;
+                        </a>                    
+                    </div>
+                </div>
+                `;
+                container.innerHTML += html;
+            });
+        }
+
+        // Inisialisasi saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', () => {
+            initPage();
+        });
+    </script>
+
+</body>
+</html>

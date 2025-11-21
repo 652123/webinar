@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masuk atau Daftar - KuisSeru</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="login.css">
+</head>
+<body>
+
+    <header class="header">
+        <a href="index.html" class="logo">🎓 KuisSeru</a>
+        <a href="index.html" class="nav-home">Kembali ke Beranda &rarr;</a>
+    </header>
+
+    <div class="main-wrapper">
+        <div class="auth-card">
+            
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchForm('login')">Masuk</button>
+                <button class="tab-btn" onclick="switchForm('register')">Daftar</button>
+            </div>
+
+            <div class="form-container">
+                
+                <div id="form-login" class="form-section active">
+                    <h2>Selamat Datang! 👋</h2>
+                    <p class="subtitle">Masuk untuk melanjutkan belajar.</p>
+                    
+                    <form onsubmit="handleLogin(event)">
+                        <div class="input-group">
+                            <label class="input-label">Email</label>
+                            <input type="email" class="form-input" placeholder="nama@email.com" required>
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label">Password</label>
+                            <input type="password" class="form-input" placeholder="••••••••" required>
+                        </div>
+                        
+                        <button type="submit" class="btn-submit">Masuk Sekarang</button>
+                        </form>
+                    
+                    </div>
+
+                <div id="form-register" class="form-section">
+                    <h2>Buat Akun Baru 🚀</h2>
+                    <p class="subtitle">Bergabung dan mulai petualanganmu!</p>
+                    
+                    <form onsubmit="handleRegister(event)">
+                        <div class="input-group">
+                            <label class="input-label">Nama Lengkap</label>
+                            <input type="text" class="form-input" placeholder="Contoh: Budi Santoso" required>
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label">Email</label>
+                            <input type="email" class="form-input" placeholder="nama@email.com" required>
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label">Password</label>
+                            <input type="password" class="form-input" placeholder="Minimal 8 karakter" required>
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label">Peran</label>
+                            <select class="form-input" style="background-color: white;">
+                                <option>Siswa</option>
+                                <option>Guru</option>
+                            </select>
+                        </div>
+                        
+                        <button type="submit" class="btn-submit">Daftar Akun</button>
+                    </form>
+                    <p style="text-align: center; font-size: 0.85em; color: #888; margin-top: 15px;">
+                        Dengan mendaftar, Anda setuju dengan Syarat & Ketentuan kami.
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script src="login.js"></script>
+
+</body>
+</html>
